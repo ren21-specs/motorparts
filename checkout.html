@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | DALP'S MOTORPARTS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f4f4f4;color:#333}
+header{background:#111;color:#fff;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header h1{color:#ff9800;font-size:1.6em}
+nav ul{list-style:none;display:flex;gap:20px}
+nav a{color:#fff;text-decoration:none;font-weight:bold}
+nav a:hover{color:#ff9800}
+.container{max-width:800px;margin:30px auto;background:#fff;padding:25px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.2)}
+h2{margin-bottom:15px;color:#111}
+button{background:#007bff;color:#fff;border:none;padding:10px 15px;border-radius:5px;cursor:pointer;font-weight:bold}
+button:hover{background:#0056b3}
+.return{text-align:center;margin-top:20px}
+.return button{background:#ff9800;color:#000;padding:8px 15px;border:none;border-radius:5px;cursor:pointer;width:auto}
+.return button:hover{background:#ffc107}
+.summary-item{border-bottom:1px solid #ddd;padding:10px 0}
+.total{font-weight:bold;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏍️ DALP'S MOTORPARTS</h1>
+  <nav>
+    <ul>
+      <li><a href="home.html">Home</a></li>
+      <li><a href="index.html">Shop</a></li>
+      <li><a href="cart.html">Cart</a></li>
+      <li><a href="checkout.html">Checkout</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="container">
+  <h2>Checkout</h2>
+  <div id="orderSummary"></div>
+  <div class="total" id="totalAmount"></div>
+  <br>
+  <button id="confirmBtn">Confirm Payment</button>
+  <div class="return"><button onclick="location.href='cart.html'">⬅ Return to Cart</button></div>
+</div>
+
+<script>
+// ✅ Load cart and display summary
+const cart = JSON.parse(localStorage.getItem("cart")) || [];
+const summaryDiv = document.getElementById("orderSummary");
+const totalDiv = document.getElementById("totalAmount");
+let total = 0;
+
+if(cart.length === 0){
+  summaryDiv.innerHTML = "<p>Your cart is empty.</p>";
+} else {
+  cart.forEach(item => {
+    // use .qty since your cart.html uses that key
+    const quantity = item.qty || 1;
+    const itemTotal = item.price * quantity;
+    total += itemTotal;
+    summaryDiv.innerHTML += `
+      <div class="summary-item">
+        <strong>${item.name}</strong> (${item.unit}) ${item.color ? "- " + item.color : ""}<br>
+        ₱${item.price} × ${quantity} = ₱${itemTotal}
+      </div>
+    `;
+  });
+  totalDiv.innerHTML = "Total: ₱" + total.toFixed(2);
+}
+
+// ✅ Confirm payment only if logged in
+document.getElementById("confirmBtn").addEventListener("click", () => {
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+  
+  // If not logged in
+  if(!loggedInUser){
+    alert("⚠️ You must log in or register before confirming payment.");
+    window.location.href = "login.html";
+    return; // stop execution
+  }
+
+  // If cart is empty
+  if(cart.length === 0){
+    alert("🛒 Your cart is empty. Please add items before confirming payment.");
+    window.location.href = "index.html";
+    return;
+  }
+
+  // ✅ Successful checkout
+  alert(`✅ Payment confirmed!\n\nThank you, ${loggedInUser.fullName || loggedInUser.email}!\nYour order will be shipped to:\n${loggedInUser.houseNo}, ${loggedInUser.street}, ${loggedInUser.barangay}, ${loggedInUser.municipality}, ${loggedInUser.province}`);
+  
+  localStorage.removeItem("cart"); // clear cart
+  window.location.href = "home.html"; // redirect to home
+});
+</script>
+</body>
+</html>

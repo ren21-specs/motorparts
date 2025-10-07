@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart | DALP'S MOTORPARTS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f5f5f5;color:#222}
+header{background:#111;color:#fff;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header h1{color:#ff9800;font-size:1.6em}
+nav ul{list-style:none;display:flex;gap:20px}
+nav a{color:#fff;text-decoration:none;font-weight:bold}
+nav a:hover{color:#ff9800}
+.cart-container{max-width:800px;margin:40px auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.2)}
+.cart-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #ddd;padding-bottom:8px;flex-wrap:wrap}
+.cart-item span{flex:1;min-width:100px}
+.qty-controls{display:flex;align-items:center;gap:5px}
+.qty-controls button{background:#ff9800;color:#000;border:none;padding:5px 8px;border-radius:5px;cursor:pointer}
+.qty-controls input{width:50px;text-align:center}
+button.remove{background:#ff5722;color:#fff;border:none;padding:5px 10px;border-radius:5px;cursor:pointer}
+button.remove:hover{background:#e64a19}
+.total{text-align:right;margin-top:15px;font-size:1.2em;font-weight:bold}
+button.checkout{background:#007bff;color:#fff;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;margin-top:10px}
+button.checkout:hover{background:#0056b3}
+.return{text-align:center;margin:20px}
+.return button{background:#ff9800;color:#000;padding:8px 15px;border:none;border-radius:5px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏍️ DALP'S MOTORPARTS</h1>
+  <nav>
+    <ul>
+      <li><a href="home.html">Home</a></li>
+      <li><a href="index.html">Shop</a></li>
+      <li><a href="cart.html">Cart</a></li>
+      <li><a href="checkout.html">Checkout</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="cart-container">
+  <h2>Your Cart</h2>
+  <div id="cart-items"></div>
+  <div class="total">Total: ₱<span id="total">0</span></div>
+  <button class="checkout" onclick="location.href='checkout.html'">Proceed to Checkout</button>
+</div>
+
+<div class="return"><button onclick="location.href='index.html'">⬅ Return to Shop</button></div>
+
+<script>
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+const cartItems=document.getElementById("cart-items");
+const total=document.getElementById("total");
+
+function renderCart(){
+  cartItems.innerHTML="";
+  let totalAmt=0;
+  cart.forEach((item,index)=>{
+    totalAmt+=item.price*item.qty;
+    cartItems.innerHTML+=`
+      <div class="cart-item">
+        <span>${item.name}</span>
+        <span>${item.unit}</span>
+        <span>${item.color||"-"}</span>
+        <span>₱${item.price}</span>
+        <div class="qty-controls">
+          <button onclick="changeQty(${index},-1)">-</button>
+          <input type="number" min="1" value="${item.qty}" onchange="manualQty(${index},this.value)">
+          <button onclick="changeQty(${index},1)">+</button>
+        </div>
+        <button class="remove" onclick="removeItem(${index})">Remove</button>
+      </div>`;
+  });
+  total.innerText=totalAmt;
+}
+function changeQty(i,delta){
+  cart[i].qty=Math.max(1,cart[i].qty+delta);
+  updateCart();
+}
+function manualQty(i,val){
+  cart[i].qty=Math.max(1,parseInt(val)||1);
+  updateCart();
+}
+function removeItem(i){
+  cart.splice(i,1);
+  updateCart();
+}
+function updateCart(){
+  localStorage.setItem("cart",JSON.stringify(cart));
+  renderCart();
+}
+renderCart();
+</script>
+</body>
+</html>

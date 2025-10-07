@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DALP'S MOTORPARTS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f5f5f5;color:#222}
+header{background:#111;color:#fff;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header h1{color:#ff9800;font-size:1.6em}
+nav ul{list-style:none;display:flex;gap:20px}
+nav a{color:#fff;text-decoration:none;font-weight:bold}
+nav a:hover{color:#ff9800}
+.container{padding:40px;max-width:1200px;margin:auto}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.product{background:#fff;padding:15px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.2);text-align:center}
+.product img{width:100%;height:180px;object-fit:cover;border-radius:8px}
+button{background:#ff9800;color:#000;border:none;padding:10px;border-radius:5px;font-weight:bold;cursor:pointer}
+button:hover{background:#ffc107}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center}
+.modal-content{background:#fff;padding:20px;border-radius:10px;width:90%;max-width:400px;text-align:center}
+.modal-content select,.modal-content input{width:100%;padding:10px;margin:10px 0;border-radius:5px;border:1px solid #ccc}
+.close{background:#ff5722;color:#fff;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;float:right}
+.return{text-align:center;margin:20px}
+.return button{background:#ff9800;color:#000;padding:8px 15px;border:none;border-radius:5px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏍️ DALP'S MOTORPARTS</h1>
+  <nav>
+    <ul>
+      <li><a href="home.html">Home</a></li>
+      <li><a href="index.html">Shop</a></li>
+      <li><a href="cart.html">Cart</a></li>
+      <li><a href="checkout.html">Checkout</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="container">
+  <h2>Available Motorcycle Parts</h2>
+  <div class="products" id="products"></div>
+</div>
+
+<div class="modal" id="customModal">
+  <div class="modal-content">
+    <button class="close" onclick="closeModal()">✖</button>
+    <h3>Customize Your Order</h3>
+    <p id="productName"></p>
+    <select id="unit">
+      <option value="">-- Select Motorcycle Unit --</option>
+      <option value="Honda Click 125i">Honda Click 125i</option>
+      <option value="Yamaha Mio i125">Yamaha Mio i125</option>
+      <option value="Suzuki Raider 150">Suzuki Raider 150</option>
+      <option value="Honda Wave 110">Honda Wave 110</option>
+    </select>
+    <select id="color">
+      <option value="">-- Select Color (if applicable) --</option>
+      <option value="Black">Black</option>
+      <option value="Red">Red</option>
+      <option value="Blue">Blue</option>
+      <option value="Silver">Silver</option>
+    </select>
+    <input type="number" id="qty" placeholder="Quantity" min="1" value="1">
+    <button onclick="addToCart()">Add to Cart</button>
+  </div>
+</div>
+
+<div class="return"><button onclick="location.href='home.html'">⬅ Return to Home</button></div>
+
+<script>
+const productsList=[
+  {name:"Front Brake Pad",price:350,img:"https://via.placeholder.com/250?text=Brake+Pad"},
+  {name:"Rear Sprocket",price:500,img:"https://via.placeholder.com/250?text=Sprocket"},
+  {name:"Drive Chain",price:450,img:"https://via.placeholder.com/250?text=Drive+Chain"},
+  {name:"Engine Oil 1L",price:320,img:"https://via.placeholder.com/250?text=Engine+Oil"},
+  {name:"Air Filter",price:280,img:"https://via.placeholder.com/250?text=Air+Filter"},
+  {name:"Spark Plug",price:120,img:"https://via.placeholder.com/250?text=Spark+Plug"},
+  {name:"Battery (12V)",price:950,img:"https://via.placeholder.com/250?text=Battery"},
+  {name:"Rearview Mirror",price:300,img:"https://via.placeholder.com/250?text=Mirror"},
+  {name:"Brake Lever",price:250,img:"https://via.placeholder.com/250?text=Brake+Lever"},
+  {name:"Handle Grip",price:180,img:"https://via.placeholder.com/250?text=Handle+Grip"},
+  {name:"Headlight Bulb",price:220,img:"https://via.placeholder.com/250?text=Headlight"},
+  {name:"Tail Light",price:260,img:"https://via.placeholder.com/250?text=Tail+Light"},
+  {name:"Turn Signal Set",price:400,img:"https://via.placeholder.com/250?text=Signal+Light"},
+  {name:"Fuel Hose",price:100,img:"https://via.placeholder.com/250?text=Fuel+Hose"},
+  {name:"Radiator Coolant",price:350,img:"https://via.placeholder.com/250?text=Coolant"},
+  {name:"Motorcycle Horn",price:280,img:"https://via.placeholder.com/250?text=Horn"},
+  {name:"Side Stand",price:320,img:"https://via.placeholder.com/250?text=Side+Stand"},
+  {name:"Foot Peg Set",price:250,img:"https://via.placeholder.com/250?text=Foot+Peg"},
+  {name:"Throttle Cable",price:200,img:"https://via.placeholder.com/250?text=Throttle+Cable"},
+  {name:"Seat Cover",price:400,img:"https://via.placeholder.com/250?text=Seat+Cover"},
+];
+const productsContainer=document.getElementById("products");
+productsList.forEach((p,i)=>{
+  productsContainer.innerHTML+=`
+  <div class="product">
+    <img src="${p.img}" alt="${p.name}">
+    <h3>${p.name}</h3>
+    <p>₱${p.price}</p>
+    <button onclick="openModal(${i})">Add to Cart</button>
+  </div>`;
+});
+let selectedProduct=null;
+
+function openModal(index){
+  selectedProduct=productsList[index];
+  document.getElementById("productName").innerText=selectedProduct.name+" - ₱"+selectedProduct.price;
+  document.getElementById("customModal").style.display="flex";
+}
+function closeModal(){
+  document.getElementById("customModal").style.display="none";
+}
+function addToCart(){
+  const unit=document.getElementById("unit").value;
+  const color=document.getElementById("color").value;
+  const qty=parseInt(document.getElementById("qty").value);
+  if(!unit||qty<1)return alert("Please select unit and valid quantity.");
+  let cart=JSON.parse(localStorage.getItem("cart"))||[];
+  cart.push({name:selectedProduct.name,price:selectedProduct.price,unit,color,qty});
+  localStorage.setItem("cart",JSON.stringify(cart));
+  alert("✅ Added to cart successfully!");
+  closeModal();
+}
+</script>
+</body>
+</html>

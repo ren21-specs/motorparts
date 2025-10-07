@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login / Signup | DALP'S MOTORPARTS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f5f5f5;color:#222}
+header{background:#111;color:#fff;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header h1{color:#ff9800;font-size:1.6em}
+nav ul{list-style:none;display:flex;gap:20px}
+nav a{color:#fff;text-decoration:none;font-weight:bold}
+nav a:hover{color:#ff9800}
+.auth-container{max-width:400px;margin:40px auto;background:#fff;padding:30px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.2)}
+.auth-container input,select{width:100%;padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:5px}
+button{background:#007bff;color:#fff;border:none;padding:10px 15px;border-radius:5px;cursor:pointer;font-weight:bold}
+button:hover{background:#0056b3}
+.switch{text-align:center;margin-top:10px;cursor:pointer;color:#007bff}
+.return{text-align:center;margin:20px}
+.return button{background:#ff9800;color:#000;padding:8px 15px;border:none;border-radius:5px;cursor:pointer;width:auto}
+.return button:hover{background:#ffc107}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏍️ DALP'S MOTORPARTS</h1>
+  <nav>
+    <ul>
+      <li><a href="home.html">Home</a></li>
+      <li><a href="index.html">Shop</a></li>
+      <li><a href="cart.html">Cart</a></li>
+      <li><a href="checkout.html">Checkout</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="auth-container">
+  <h2 id="form-title">Login</h2>
+  <input type="email" id="email" placeholder="Email" required>
+  <input type="text" id="fullName" placeholder="Full Name (for signup only)">
+  <input type="password" id="password" placeholder="Password" required>
+  <input type="text" id="province" placeholder="Province (for signup only)">
+  <input type="text" id="municipality" placeholder="Municipality (for signup only)">
+  <input type="text" id="barangay" placeholder="Barangay (for signup only)">
+  <input type="text" id="street" placeholder="Street (for signup only)">
+  <input type="text" id="houseNo" placeholder="House No. (for signup only)">
+  <button onclick="handleAuth()">Continue</button>
+  <div class="switch" onclick="toggleMode()">Don't have an account? Register</div>
+</div>
+
+<div class="return"><button onclick="location.href='home.html'">⬅ Return to Home</button></div>
+
+<script>
+let isLogin=true;
+
+function toggleMode(){
+  isLogin=!isLogin;
+  document.getElementById("form-title").innerText=isLogin?"Login":"Sign Up";
+  document.querySelector(".switch").innerText=isLogin?"Don't have an account? Register":"Already have an account? Login";
+}
+
+function handleAuth(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value.trim();
+  const fullName=document.getElementById("fullName").value.trim();
+  const province=document.getElementById("province").value.trim();
+  const municipality=document.getElementById("municipality").value.trim();
+  const barangay=document.getElementById("barangay").value.trim();
+  const street=document.getElementById("street").value.trim();
+  const houseNo=document.getElementById("houseNo").value.trim();
+
+  if(!email||!password)return alert("Please fill in all required fields.");
+
+  let users=JSON.parse(localStorage.getItem("users"))||[];
+
+  if(isLogin){
+    const user=users.find(u=>u.email===email && u.password===password);
+    if(!user)return alert("Invalid email or password.");
+    localStorage.setItem("loggedInUser",JSON.stringify(user));
+    alert("Welcome back, "+user.fullName+"!");
+    location.href="index.html";
+  } else {
+    if(users.some(u=>u.email===email))return alert("Email already registered.");
+    const newUser={email,password,fullName,province,municipality,barangay,street,houseNo};
+    users.push(newUser);
+    localStorage.setItem("users",JSON.stringify(users));
+    alert("Account created successfully! You can now log in.");
+    toggleMode();
+  }
+}
+</script>
+</body>
+</html>
